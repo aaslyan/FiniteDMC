@@ -1,0 +1,11 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FiniteDMC.coding_achievability",
+    "FiniteDMC.weak_converse",
+    "FiniteDMC.weak_converse_limsup"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

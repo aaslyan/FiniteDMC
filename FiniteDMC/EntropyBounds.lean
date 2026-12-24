@@ -3,8 +3,10 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.Entropy
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import FiniteDMC.Entropy
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Basic bounds on Shannon entropy
@@ -35,6 +37,8 @@ It is also stated for a *sub-probability* weight (`∑ w ≤ 1`) rather than a `
 lets Fano's inequality avoid a case split on `|M| = 1`: the reference weight used there has total
 mass `1` when `|M| ≥ 2` and mass `1/2` when `|M| = 1`, and the inequality is indifferent.
 -/
+
+@[expose] public section
 
 namespace FiniteDMC
 
@@ -104,13 +108,13 @@ theorem entropy_le_logb_card [Nonempty α] (p : PMF α) :
     entropy p ≤ Real.logb 2 (Fintype.card α) := by
   have hcard : (0 : ℝ) < Fintype.card α := by
     exact_mod_cast Fintype.card_pos
-  have hne : ∀ a : α, (PMF.uniformOfFintype α) a = 0 → p a = 0 := by
+  have hne : ∀ a : α, (FiniteDMC.uniformPMF α) a = 0 → p a = 0 := by
     intro a ha
-    rw [PMF.uniformOfFintype_apply] at ha
+    rw [FiniteDMC.uniformPMF_apply] at ha
     rw [ENNReal.inv_eq_zero] at ha
     exact absurd ha (by simp)
-  refine (entropy_le_crossEntropy p (PMF.uniformOfFintype α) hne).trans_eq ?_
-  simp only [PMF.uniformOfFintype_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast,
+  refine (entropy_le_crossEntropy p (FiniteDMC.uniformPMF α) hne).trans_eq ?_
+  simp only [FiniteDMC.uniformPMF_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast,
     Real.logb_inv, mul_neg, Finset.sum_neg_distrib, neg_neg, ← Finset.sum_mul,
     sum_toReal_eq_one, one_mul]
 

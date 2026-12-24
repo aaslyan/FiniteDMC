@@ -41,6 +41,7 @@ the junk-value defect found while discharging them.
 
 | file | contents |
 |------|----------|
+| `FiniteDMC/Statement.lean` | the definitions the two theorems are stated in (entropy, mutual information, `DMC`, capacity, `BlockCode`, rate, average error), repeated verbatim in `Challenge.lean` |
 | `FiniteDMC/Entropy.lean` | Shannon entropy, conditional entropy, mutual information on a `Fintype` (Mathlib has none of these) |
 | `FiniteDMC/EntropyBounds.lean` | non-negativity, Gibbs' inequality, the maximum-entropy bound |
 | `FiniteDMC/Channel.lean` | `DMC`, the memoryless `n`-fold extension, mutual information across a channel, capacity as a supremum |
@@ -50,6 +51,16 @@ the junk-value defect found while discharging them.
 | `FiniteDMC/Converse.lean` | the one-shot Fano bound and the weak converse |
 | `FiniteDMC/Sanity.lean` | closed, `sorry`-free checks that the conventions are what they claim |
 
+## Palomar statement files
+
+`Challenge.lean` repeats [`FiniteDMC/Statement.lean`](FiniteDMC/Statement.lean) verbatim and
+states `coding_achievability`, `weak_converse` and `weak_converse_limsup`; `Solution.lean` imports
+the development. To check the pair the way the Palomar registry does (Linux, with `bwrap`):
+
+```bash
+./scripts/verify-comparator.sh
+```
+
 ## Building
 
 ```sh
@@ -57,4 +68,4 @@ lake exe cache get   # fetch prebuilt Mathlib oleans
 lake build
 ```
 
-Toolchain: Lean 4.32.2, Mathlib v4.32.2.
+Toolchain: Lean 4.36.0, Mathlib v4.36.0.

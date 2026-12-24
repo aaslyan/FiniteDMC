@@ -3,8 +3,10 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.Code
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import FiniteDMC.Code
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # The weak converse to the channel coding theorem
@@ -33,6 +35,8 @@ are unbounded above.  Without a boundedness hypothesis the `limsup` statement wo
 than it looks: it would be satisfied vacuously by a code sequence with unbounded rate.  See
 `GOAL.md` (decision D-10).
 -/
+
+@[expose] public section
 
 namespace FiniteDMC
 
@@ -86,10 +90,10 @@ theorem BlockCode.rate_nonneg (c : BlockCode X Y n) : 0 ≤ c.rate := by
 /-- The entropy of the uniform message law is `log₂ |M|`. -/
 theorem BlockCode.entropy_messageDist (c : BlockCode X Y n) :
     entropy c.messageDist = Real.logb 2 c.card := by
-  haveI := c.nonempty_fin
+  have := c.nonempty_fin
   have hcard : (0 : ℝ) < c.card := by exact_mod_cast c.card_pos
   rw [entropy]
-  simp only [BlockCode.messageDist, PMF.uniformOfFintype_apply, Fintype.card_fin,
+  simp only [BlockCode.messageDist, FiniteDMC.uniformPMF_apply, Fintype.card_fin,
     ENNReal.toReal_inv, ENNReal.toReal_natCast, Finset.sum_const, Finset.card_univ,
     nsmul_eq_mul, Real.logb_inv]
   field_simp
@@ -129,7 +133,7 @@ theorem BlockCode.fano_inequality (c : BlockCode X Y n) (W : DMC X Y) :
   -- A decoding error is only possible when there are at least two messages.
   have htwo : ∀ m : Fin c.card, ∀ y : Fin n → Y, m ≠ c.decode y → (2 : ℝ) ≤ (c.card : ℝ) := by
     intro m y hz
-    haveI : Nontrivial (Fin c.card) := ⟨⟨m, c.decode y, hz⟩⟩
+    have : Nontrivial (Fin c.card) := ⟨⟨m, c.decode y, hz⟩⟩
     have h : 1 < c.card := by
       rw [← Fintype.card_fin c.card]
       exact Fintype.one_lt_card_iff_nontrivial.mpr ‹_›
@@ -141,7 +145,7 @@ theorem BlockCode.fano_inequality (c : BlockCode X Y n) (W : DMC X Y) :
     · simp [h]
     · have h2 := htwo m y h
       have hpos : (0 : ℝ) < 2 * ((c.card : ℝ) - 1) := by linarith
-      simp only [h, if_false]
+      simp only [h, ite_false]
       exact div_pos one_pos hpos
   have hμle : ∀ z : Fin c.card × (Fin n → Y), μ z ≤ ν z.2 := by
     rintro ⟨m, y⟩; exact le_map_snd μ m y
@@ -217,7 +221,7 @@ theorem BlockCode.fano_inequality (c : BlockCode X Y n) (W : DMC X Y) :
       have hlog : Real.logb 2 ((1 : ℝ) / 2) = -1 := by
         rw [show (1 : ℝ) / 2 = (2 : ℝ)⁻¹ by norm_num, Real.logb, Real.log_inv]
         field_simp
-      rw [hr, hlog, if_pos h]
+      rw [hr, hlog, ite_eq_left h]
       ring
     · have h2 := htwo m y h
       have hc : (0 : ℝ) < (c.card : ℝ) - 1 := by linarith
@@ -227,7 +231,7 @@ theorem BlockCode.fano_inequality (c : BlockCode X Y n) (W : DMC X Y) :
         rw [one_div, Real.logb_inv, Real.logb, Real.log_mul (by norm_num) (ne_of_gt hc),
           Real.logb]
         field_simp
-      rw [hr, hlog, if_neg h]
+      rw [hr, hlog, ite_eq_right h]
       ring
   have hpart2 : -∑ z : Fin c.card × (Fin n → Y), (μ z).toReal * Real.logb 2 (r z)
       = 1 + c.avgError W * Real.logb 2 ((c.card : ℝ) - 1) := by

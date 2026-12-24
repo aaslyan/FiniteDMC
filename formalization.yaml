@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The channel coding theorem for finite discrete memoryless channels"
+  description: >-
+    A Lean 4 and Mathlib formalization of Shannon's channel coding theorem for finite discrete
+    memoryless channels with average block-error probability: every rate strictly below
+    capacity is achievable with vanishing average error (by random coding with a threshold
+    decoder on the information density), and no rate above capacity is (the weak converse,
+    through a one-shot Fano bound and single-letterization). Entropy and mutual information
+    in bits are built from scratch on finite types, since Mathlib has no discrete Shannon
+    entropy; the development uses no measure theory, only finite sums, including for the law
+    of large numbers.
+  authors:
+    - "Ara Aslyan"
+    - "Ashot N. Harutyunyan"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Ara Aslyan"
+
+classification:
+  arxiv: ["cs.IT", "math.IT"]
+  msc2020: ["94A24", "94A40", "94A17"]
+
+sources:
+  - title: "A mathematical theory of communication"
+    authors:
+      - "C. E. Shannon"
+    type: "article"
+    location: "Bell System Technical Journal 27 (1948), 379–423 and 623–656"
+    relationship: "formalizes"
+  - title: "Elements of Information Theory"
+    authors:
+      - "T. M. Cover"
+      - "J. A. Thomas"
+    type: "book"
+    location: "2nd ed., Wiley, 2006, Ch. 2 and Ch. 7"
+    relationship: "background"
+    note: "Entropy, mutual information, Fano's inequality and the channel coding theorem."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized in full: achievability of every rate below capacity and the weak converse
+    (stated for a fixed rate R, and in limsup form for rate sequences bounded above), for
+    finite input and output alphabets and average error under a uniform message. Not
+    formalized: maximal error, the strong converse, attainment of the capacity supremum,
+    non-negativity of mutual information, and the identification of the inclusion-exclusion
+    mutual information with the relative-entropy form; general or continuous channels,
+    Shannon–Hartley and zero-error capacity are out of scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: []
+      framework: "Claude (Anthropic)"
+      tool_setup: >-
+        The Lean code was written by Claude, used as a coding agent working directly in the repository (editing files and running lake build), under the author's direction. The specific model versions used were not recorded.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine, with cloud-hosted models"
+      prompting_notes: "not recorded"
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Used for the Palomar packaging only: the agent ported the development from Lean/Mathlib v4.32.2 to v4.36.0 and to the module system (a local uniform PMF replacing one Mathlib removed, two proof repairs, updated deprecated names), moved the definitions used by the statements into FiniteDMC/Statement.lean (rewriting one normalisation proof so that the verbatim copy in Challenge.lean elaborates identically), added the Palomar statement files and this metadata, and ran the Comparator check, under the author's direction.
+      cost:
+        wall_time: "a few hours"
+        spend_usd: "not tracked"
+        hardware: "Linux workstation for builds and Comparator, with a cloud-hosted model"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    The author chose the result and its scope and guided the agent through the development. The conventions (GOAL.md, D-1 to D-12) were drafted for review by the co-author, Ashot N. Harutyunyan. The agent wrote the Lean proofs. Correctness of the proofs rests on the Lean kernel and Comparator, not on review.
+
+fidelity:
+  divergences: >-
+    Mutual information is defined by inclusion-exclusion, I(A;B) = H(A) + H(B) - H(A,B),
+    rather than as a relative entropy; the two agree on finite types, but the identification
+    is not proved here. Entropy is in bits, with 0 log 0 = 0 from Lean's log 0 = 0. Capacity
+    is the supremum of I(p;W) over input distributions (its attainment is not used). A block
+    code has at least one message, a deterministic encoder and decoder, rate log2(M)/n, and
+    error averaged over a uniform message. The weak converse is primarily stated for a fixed
+    rate R; the limsup form carries an explicit boundedness hypothesis, because Lean's limsup
+    of a sequence unbounded above is the junk value 0. These conventions are recorded in
+    GOAL.md (D-1 to D-12) and were drafted for review by the information-theory co-author.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The definitions and statements in Challenge.lean were compared during preparation with
+    Shannon (1948) and Cover–Thomas (2006). Comparator confirms that the solution proves all
+    three statements with the same definitions, using only propext, Quot.sound and
+    Classical.choice.
+
+alignment:
+  namespace: "FiniteDMC"
+  statements:
+    - source: "Shannon (1948); Cover–Thomas (2006), Theorem 7.7.1, achievability"
+      lean: "FiniteDMC.coding_achievability"
+      module: "Challenge"
+      status: "proved"
+      note: "Every rate below capacity is achievable with vanishing average error."
+    - source: "Shannon (1948); Cover–Thomas (2006), Theorem 7.7.1, converse"
+      lean: "FiniteDMC.weak_converse"
+      module: "Challenge"
+      status: "proved"
+      note: "Rates achievable with vanishing average error are at most the capacity."
+    - source: "Shannon (1948); Cover–Thomas (2006), Theorem 7.7.1, converse"
+      lean: "FiniteDMC.weak_converse_limsup"
+      module: "Challenge"
+      status: "proved"
+      note: "The converse in limsup form, for rate sequences bounded above."
+
+acknowledgements: "Built on Mathlib, in particular its PMF, real logarithm and filter libraries."

@@ -3,8 +3,10 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.Channel
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import FiniteDMC.Channel
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Sanity checks on the definitional layer
@@ -23,13 +25,15 @@ when reviewing the top-level statements:
   and its length-`1` case is faithful to the original channel.
 -/
 
+@[expose] public section
+
 namespace FiniteDMC
 
 open Finset
 
 /-- Entropy is measured in bits: a fair coin has entropy exactly `1`. -/
-example : entropy (PMF.uniformOfFintype Bool) = 1 := by
-  simp [entropy, PMF.uniformOfFintype_apply, Real.logb]
+example : entropy (FiniteDMC.uniformPMF Bool) = 1 := by
+  simp [entropy, FiniteDMC.uniformPMF_apply, Real.logb]
   field_simp
 
 /-- The `0 * log 0 = 0` convention: a point mass has entropy exactly `0`, with no hypothesis about

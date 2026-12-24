@@ -3,7 +3,9 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.EntropyBounds
+module
+
+public import FiniteDMC.EntropyBounds
 
 /-!
 # Finite discrete memoryless channels and their capacity
@@ -44,6 +46,8 @@ alphabet `Y` is a stochastic matrix, i.e. a map `X → PMF Y`.
   See `GOAL.md` (decision D-7).
 -/
 
+@[expose] public section
+
 namespace FiniteDMC
 
 open Finset
@@ -51,47 +55,9 @@ open scoped ENNReal
 
 variable {X Y : Type*} [Fintype X] [Fintype Y]
 
-/-- A discrete memoryless channel with finite input alphabet `X` and finite output alphabet `Y`:
-a stochastic matrix, presented as a map from inputs to output distributions. -/
-structure DMC (X Y : Type*) [Fintype X] [Fintype Y] where
-  /-- `transition x` is the output distribution given input `x`. -/
-  transition : X → PMF Y
-
-/-- The transition probabilities of the `n`-fold memoryless extension of `W` sum to `1`.
-
-This is the normalisation obligation for `DMC.power`; it is `Fintype.prod_sum` together with the
-fact that each row of `W` sums to `1`. -/
-theorem power_sum_eq_one (W : DMC X Y) (n : ℕ) (x : Fin n → X) :
-    ∑ y : Fin n → Y, ∏ i, W.transition (x i) (y i) = 1 := by
-  rw [← Fintype.prod_sum]
-  exact Finset.prod_eq_one fun i _ ↦ sum_coe_eq_one (W.transition (x i))
-
-/-- The `n`-fold memoryless extension `Wⁿ` of a DMC `W`: a DMC from length-`n` input blocks to
-length-`n` output blocks whose transition law is the product of the per-symbol transition laws.
-
-Memorylessness is built into the definition rather than being an extra hypothesis. -/
-noncomputable def DMC.power (W : DMC X Y) (n : ℕ) : DMC (Fin n → X) (Fin n → Y) where
-  transition x := PMF.ofFintype (fun y ↦ ∏ i, W.transition (x i) (y i)) (power_sum_eq_one W n x)
-
 @[simp]
 theorem DMC.power_transition_apply (W : DMC X Y) (n : ℕ) (x : Fin n → X) (y : Fin n → Y) :
     (W.power n).transition x y = ∏ i, W.transition (x i) (y i) := rfl
-
-/-- The joint input-output mass function is normalised. -/
-theorem joint_sum_eq_one (W : DMC X Y) (p : PMF X) :
-    ∑ z : X × Y, p z.1 * W.transition z.1 z.2 = 1 := by
-  rw [Fintype.sum_prod_type]
-  simp_rw [← Finset.mul_sum, sum_coe_eq_one, mul_one]
-  exact sum_coe_eq_one p
-
-/-- The joint input-output distribution on `X × Y` obtained by feeding the input law `p` into the
-channel `W`.
-
-Presented as an explicit mass function `p x * W (y ∣ x)` rather than as `p.bind`, so that
-`DMC.joint_apply` holds by `rfl`; this matches `DMC.power` and keeps the entropy computations
-below purely calculational. -/
-noncomputable def DMC.joint (W : DMC X Y) (p : PMF X) : PMF (X × Y) :=
-  PMF.ofFintype (fun z ↦ p z.1 * W.transition z.1 z.2) (joint_sum_eq_one W p)
 
 @[simp]
 theorem DMC.joint_apply (W : DMC X Y) (p : PMF X) (x : X) (y : Y) :
@@ -169,17 +135,6 @@ theorem DMC.entropy_joint (W : DMC X Y) (p : PMF X) :
   rw [Finset.sum_congr rfl fun x _ ↦ expand x, Finset.sum_sub_distrib, entropy]
   ring
 
-/-- The mutual information `I(p ; W)` between the input and the output of `W` when the input is
-distributed according to `p`, in bits. -/
-noncomputable def DMC.mutualInfo (W : DMC X Y) (p : PMF X) : ℝ :=
-  FiniteDMC.mutualInfo (W.joint p)
-
-/-- The capacity `C = sup_p I(p ; W)` of a finite DMC, in bits per channel use.
-
-Stated as a supremum: attainment is a separate theorem, not a prerequisite. -/
-noncomputable def DMC.capacity (W : DMC X Y) : ℝ :=
-  sSup (Set.range fun p : PMF X ↦ W.mutualInfo p)
-
 /-- Mutual information across a channel in terms of output entropy minus average conditional
 entropy: `I(p ; W) = H(Y) - ∑ₓ p x · H(W(· ∣ x))`. -/
 theorem DMC.mutualInfo_eq (W : DMC X Y) (p : PMF X) :
@@ -198,7 +153,7 @@ theorem bddAbove_range_mutualInfo (W : DMC X Y) :
   classical
   refine ⟨Real.logb 2 (Fintype.card Y), ?_⟩
   rintro _ ⟨p, rfl⟩
-  haveI : Nonempty Y := nonempty_of_pmf (p.bind W.transition)
+  have : Nonempty Y := nonempty_of_pmf (p.bind W.transition)
   change W.mutualInfo p ≤ _
   rw [W.mutualInfo_eq p]
   have h1 : entropy (p.bind W.transition) ≤ Real.logb 2 (Fintype.card Y) :=

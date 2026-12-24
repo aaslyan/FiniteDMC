@@ -3,8 +3,10 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.RandomCoding
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import FiniteDMC.RandomCoding
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Achievability for the finite DMC coding theorem
@@ -30,6 +32,8 @@ least `R` and average error at most `ε` exist for all sufficiently large block 
   procedure for producing the good codebook, and nothing downstream should be phrased as if it
   did.  See `GOAL.md` (decision D-12).
 -/
+
+@[expose] public section
 
 namespace FiniteDMC
 
@@ -62,7 +66,7 @@ theorem exists_blockCode_of_lt_mutualInfo (W : DMC X Y) (p : PMF X) {ε : ℝ}
     ∀ᶠ n : ℕ in atTop, ∃ c : BlockCode X Y n,
       (2 : ℝ) ^ ((n : ℝ) * R) ≤ c.card ∧ c.avgError W ≤ ε := by
   classical
-  haveI : Nonempty X := nonempty_of_pmf p
+  have : Nonempty X := nonempty_of_pmf p
   rcases le_or_gt R 0 with hR0 | hR0
   · -- A single-message code already has rate at least `R` and no error at all.
     filter_upwards with n
@@ -71,7 +75,7 @@ theorem exists_blockCode_of_lt_mutualInfo (W : DMC X Y) (p : PMF X) {ε : ℝ}
     have hz : ∀ m : Fin c₁.card, c₁.condError W m = 0 := by
       intro m
       rw [BlockCode.condError]
-      exact Finset.sum_eq_zero fun y _ ↦ if_pos (Subsingleton.elim _ _)
+      exact Finset.sum_eq_zero fun y _ ↦ ite_eq_left (Subsingleton.elim _ _)
     refine ⟨c₁, ?_, ?_⟩
     · have hc : (c₁.card : ℝ) = 1 := by simp [hc₁]
       rw [hc]

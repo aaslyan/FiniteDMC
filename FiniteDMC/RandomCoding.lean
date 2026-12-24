@@ -3,7 +3,9 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.Code
+module
+
+public import FiniteDMC.Code
 
 /-!
 # The random-coding layer
@@ -37,6 +39,8 @@ mathematical one; see `HARD-PARTS.md`.
 **`PMF.pi` may clash.**  If Mathlib later gains a product of `PMF`s under this name, this
 declaration should be deleted rather than renamed.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal
@@ -237,11 +241,11 @@ theorem sum_prod_sq {Z : Type*} [Fintype Z] (μ : PMF Z) (g : Z → ℝ)
         refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
         by_cases hij : i = j
         · subst hij
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           have h := sum_prod_mul (fun (_ : Fin n) (a : Z) ↦ (μ a).toReal)
             (fun _ ↦ hmass) i fun a ↦ g a * g a
           simpa [pow_two] using h
-        · rw [if_neg hij, sum_prod_mul_two (fun (_ : Fin n) (a : Z) ↦ (μ a).toReal)
+        · rw [ite_eq_right hij, sum_prod_mul_two (fun (_ : Fin n) (a : Z) ↦ (μ a).toReal)
             (fun _ ↦ hmass) hij g g, hcent, mul_zero]
     _ = n * ∑ a, (μ a).toReal * (g a) ^ 2 := by
         simp [Finset.sum_ite_eq, Finset.card_univ]
@@ -436,7 +440,7 @@ theorem sum_ite_le_spectrumTail (W : DMC X Y) (p : PMF X) (n : ℕ) (τ : ℝ) :
             ≤ Real.logb 2 ((2 : ℝ) ^ τ) :=
               Real.logb_le_logb_of_le (by norm_num) (div_pos hWpos hout) hdiv
           _ = τ := Real.logb_rpow (by norm_num) (by norm_num)
-      rw [if_pos hi]
+      rw [ite_eq_left hi]
     · split
       · exact ENNReal.toReal_nonneg
       · exact le_rfl
@@ -485,8 +489,9 @@ theorem condError_randomCode_le (W : DMC X Y) (p : PMF X) {n M : ℕ} (hM : 0 < 
             (if m' ∈ passSet W p cb τ y then
               ((W.power n).transition (cb m) y).toReal else 0) := by
   classical
-  rw [BlockCode.condError, Finset.sum_comm, ← Finset.sum_add_distrib]
-  simp only [randomCode_encode, randomCode_decode]
+  change (∑ y : Fin n → Y, if thresholdDecode W p hM cb τ y = m then 0
+      else ((W.power n).transition (cb m) y).toReal) ≤ _
+  rw [Finset.sum_comm, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun y _ ↦ ?_
   have hA : (0 : ℝ) ≤ ((W.power n).transition (cb m) y).toReal := ENNReal.toReal_nonneg
   have hrest : (0 : ℝ) ≤ ∑ m' ∈ Finset.univ.erase m,
@@ -498,12 +503,12 @@ theorem condError_randomCode_le (W : DMC X Y) (p : PMF X) {n M : ℕ} (hM : 0 < 
   · rw [zero_add]
     have hne : (passSet W p cb τ y).Nonempty := ⟨m, hmem⟩
     have hval : thresholdDecode W p hM cb τ y = (passSet W p cb τ y).min' hne := by
-      rw [thresholdDecode, dif_pos hne]
+      rw [thresholdDecode, dite_eq_left hne]
     have hmin : (passSet W p cb τ y).min' hne ∈ passSet W p cb τ y := Finset.min'_mem _ _
     have hnem : (passSet W p cb τ y).min' hne ≠ m := hval ▸ hdec
     calc ((W.power n).transition (cb m) y).toReal
         = (if (passSet W p cb τ y).min' hne ∈ passSet W p cb τ y then
-            ((W.power n).transition (cb m) y).toReal else 0) := by rw [if_pos hmin]
+            ((W.power n).transition (cb m) y).toReal else 0) := by rw [ite_eq_left hmin]
       _ ≤ ∑ m' ∈ Finset.univ.erase m,
             (if m' ∈ passSet W p cb τ y then
               ((W.power n).transition (cb m) y).toReal else 0) :=

@@ -3,14 +3,17 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.Entropy
-import FiniteDMC.EntropyBounds
-import FiniteDMC.Channel
-import FiniteDMC.Code
-import FiniteDMC.RandomCoding
-import FiniteDMC.Achievability
-import FiniteDMC.Converse
-import FiniteDMC.Sanity
+module
+
+public import FiniteDMC.Statement
+public import FiniteDMC.Entropy
+public import FiniteDMC.EntropyBounds
+public import FiniteDMC.Channel
+public import FiniteDMC.Code
+public import FiniteDMC.RandomCoding
+public import FiniteDMC.Achievability
+public import FiniteDMC.Converse
+public import FiniteDMC.Sanity
 
 /-!
 # The coding theorem for finite discrete memoryless channels
@@ -22,3 +25,5 @@ channels, Shannon-Hartley, zero-error capacity and the strong converse are all o
 See `GOAL.md` for the top-level statements, the draft convention choices, and the current list of
 `sorry`s with their classifications.
 -/
+
+@[expose] public section

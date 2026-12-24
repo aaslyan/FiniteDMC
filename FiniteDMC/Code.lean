@@ -3,8 +3,10 @@ Copyright (c) 2026 Ara Aslyan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ara Aslyan
 -/
-import FiniteDMC.Channel
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import FiniteDMC.Channel
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Fixed-length block codes for a finite DMC
@@ -35,25 +37,14 @@ deterministic decoder.
   `∑ y, if decode y = m then 0 else Wⁿ y` avoids dragging in `PMF.toMeasure`.
 -/
 
+@[expose] public section
+
 namespace FiniteDMC
 
 open Finset
 open scoped ENNReal
 
 variable {X Y : Type*} [Fintype X] [Fintype Y] {n : ℕ}
-
-/-- A fixed-length block code of length `n` for alphabets `X` and `Y`: `card` messages, a
-deterministic encoder into length-`n` input blocks, and a deterministic decoder from length-`n`
-output blocks. -/
-structure BlockCode (X Y : Type*) [Fintype X] [Fintype Y] (n : ℕ) where
-  /-- The number of messages. -/
-  card : ℕ
-  /-- There is at least one message, so that the uniform message law exists. -/
-  card_pos : 0 < card
-  /-- The encoder. -/
-  encode : Fin card → Fin n → X
-  /-- The decoder. -/
-  decode : (Fin n → Y) → Fin card
 
 namespace BlockCode
 
@@ -62,21 +53,10 @@ variable (c : BlockCode X Y n) (W : DMC X Y)
 /-- The message set of a block code is nonempty. -/
 theorem nonempty_fin : Nonempty (Fin c.card) := ⟨⟨0, c.card_pos⟩⟩
 
-/-- The rate `log₂ c.card / n` of a block code, in bits per channel use. -/
-noncomputable def rate : ℝ := Real.logb 2 c.card / n
-
-/-- The probability that the decoder does not return `m` when `m` was sent. -/
-noncomputable def condError (m : Fin c.card) : ℝ :=
-  ∑ y : Fin n → Y, if c.decode y = m then 0 else ((W.power n).transition (c.encode m) y).toReal
-
-/-- The average error probability of a block code, the message being uniform. -/
-noncomputable def avgError : ℝ :=
-  (c.card : ℝ)⁻¹ * ∑ m : Fin c.card, c.condError W m
-
 /-- The uniform distribution on the message set. -/
 noncomputable def messageDist : PMF (Fin c.card) :=
   haveI := c.nonempty_fin
-  PMF.uniformOfFintype (Fin c.card)
+  FiniteDMC.uniformPMF (Fin c.card)
 
 /-- The channel from messages to output blocks induced by a code: encode, then transmit.
 
@@ -97,8 +77,8 @@ noncomputable def msgOutJoint : PMF (Fin c.card × (Fin n → Y)) :=
 theorem msgOutJoint_apply (m : Fin c.card) (y : Fin n → Y) :
     (c.msgOutJoint W) (m, y)
       = (c.card : ℝ≥0∞)⁻¹ * (W.power n).transition (c.encode m) y := by
-  haveI := c.nonempty_fin
-  simp [BlockCode.msgOutJoint, BlockCode.messageDist, PMF.uniformOfFintype_apply]
+  have := c.nonempty_fin
+  simp [BlockCode.msgOutJoint, BlockCode.messageDist, FiniteDMC.uniformPMF_apply]
 
 /-- The joint law of the transmitted input block and the received block, the message being
 uniform. -/
